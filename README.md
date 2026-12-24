@@ -45,6 +45,10 @@ Deployed to Google Cloud Run in `us-central1` (`max-instances=1`, scale-to-zero)
 - `crazy-chess` (`BUILD_CHANNEL=release`) — `https://chess.justjade.cc`
 - `crazy-chess-beta` (`BUILD_CHANNEL=beta`) — `https://beta.chess.justjade.cc`
 
+GitHub Actions workflows in `.github/workflows/`:
+- `sync-release-to-beta.yml`: Automatically merges pushes from `release` into `beta` and triggers the `beta` Cloud Run deployment.
+- `deploy-cloud-run.yml`: Deploys `release` or `beta` to Cloud Run when Workload Identity Federation variables (`GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`) are configured.
+
 ### Enabling Google Sign-In for Ranked Mode
 
 1. Open the [Firebase Console](https://console.firebase.google.com/) and add/select the `crazy-chess-web` project.
