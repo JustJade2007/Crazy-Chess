@@ -2,6 +2,23 @@
 
 A multiplayer chess web application built with TypeScript, React, Vite, Express, WebSockets, and an extensible ruleset engine designed to support future custom chess variants, abilities, and multi-player modes.
 
+## Server Status
+
+[![Release Server Status](https://img.shields.io/endpoint?url=https%3A%2F%2Fchess.justjade.cc%2Fapi%2Fstatus-badge)](https://chess.justjade.cc)
+[![Beta Server Status](https://img.shields.io/endpoint?url=https%3A%2F%2Fbeta.chess.justjade.cc%2Fapi%2Fstatus-badge)](https://beta.chess.justjade.cc)
+
+| State | Meaning |
+| :--- | :--- |
+| **online** | Server is live and accepting matches |
+| **maintenance** | Scheduled maintenance in progress |
+| **updating** | New build is rolling out |
+| **offline** | Server is offline or unreachable |
+
+To update the reported status on Cloud Run:
+```bash
+gcloud run services update crazy-chess --region=us-central1 --project=crazy-chess-web --update-env-vars="SERVER_STATUS=maintenance"
+```
+
 ## Features (v0.1.0)
 
 - **Customizable Multiplayer Rooms**:

@@ -9,6 +9,7 @@ import { verifyIdToken } from './auth.js';
 import { createDataStore, type RankedCategory } from './firestore.js';
 import { RankedMatchmaker } from './matchmaker.js';
 import { RoomManager, type ConnectedClient } from './roomManager.js';
+import { getStatusBadgePayload, normalizeServerStatus } from './statusBadge.js';
 
 const PORT = Number(process.env.PORT || 8080);
 const APP_VERSION = '0.1.0';
@@ -49,7 +50,17 @@ const matchmaker = new RankedMatchmaker(roomManager, dataStore);
 matchmaker.start();
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, channel: BUILD_CHANNEL, version: APP_VERSION });
+  res.json({
+    ok: true,
+    channel: BUILD_CHANNEL,
+    version: APP_VERSION,
+    status: normalizeServerStatus(process.env.SERVER_STATUS),
+  });
+});
+
+app.get('/api/status-badge', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, max-age=0');
+  res.json(getStatusBadgePayload(BUILD_CHANNEL, process.env.SERVER_STATUS));
 });
 
 app.get('/api/build-info', (_req, res) => {
