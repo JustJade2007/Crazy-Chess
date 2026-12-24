@@ -1,0 +1,49 @@
+name: Deploy to Cloud Run
+
+on:
+  push:
+    branches:
+      - release
+      - beta
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        if: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' && vars.GCP_SERVICE_ACCOUNT != '' }}
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        if: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' && vars.GCP_SERVICE_ACCOUNT != '' }}
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy Release or Beta Service
+        if: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' && vars.GCP_SERVICE_ACCOUNT != '' }}
+        run: |
+          if [ "${{ github.ref_name }}" = "beta" ]; then
+            SERVICE="crazy-chess-beta"
+            CHANNEL="beta"
+          else
+            SERVICE="crazy-chess"
+            CHANNEL="release"
+          fi
+          gcloud run deploy "$SERVICE" \
+            --source . \
+            --region=us-central1 \
+            --project="${{ vars.GCP_PROJECT_ID || 'crazy-chess-web' }}" \
+            --allow-unauthenticated \
+            --max-instances=1 \
+            --min-instances=0 \
+            --update-env-vars="BUILD_CHANNEL=$CHANNEL" \
+            --quiet

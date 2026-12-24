@@ -1,0 +1,26 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+*.json.key
+*service-account*.json
+firebase-debug.log
+firestore-debug.log
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Local agent & assistant configs
+.gemini/
+.antigravity/
+.claude/
+.cursor/

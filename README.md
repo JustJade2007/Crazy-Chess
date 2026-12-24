@@ -1,0 +1,52 @@
+# Crazy Chess
+
+A multiplayer chess web application built with TypeScript, React, Vite, Express, WebSockets, and an extensible ruleset engine designed to support future custom chess variants, abilities, and multi-player modes.
+
+## Features (v0.1.0)
+
+- **Customizable Multiplayer Rooms**:
+  - Private rooms via 6-character room code or shareable invite link (`/room/CODE`).
+  - Public lobby browser for open custom games.
+  - Configurable time controls (Blitz, Rapid, Classical presets, custom minutes + increment, or untimed), color selection (White / Black / Random), optional takebacks, draw offers, resign, and rematch.
+- **Ranked Mode**:
+  - Requires Google Sign-In (Firebase Auth).
+  - Auto-matchmaking queue with separate **Blitz**, **Rapid**, and **Classical** Elo ratings (starting at 1200) and a live leaderboard backed by Cloud Firestore.
+- **Board & Match UX**:
+  - Dark slate UI with a high-contrast tournament board, drag-and-drop and click-to-move, legal move hints, SAN move history, captured pieces, and full in-game text chat with a mute toggle.
+  - 60-second reconnect grace window via session token.
+- **Release & Beta Build Channels**:
+  - Deploys both `release` and `beta` Cloud Run services with an in-app **Beta Build** / **Release** channel switcher in the navigation bar.
+- **Extensible Ruleset Engine (`shared/engine/`)**:
+  - Pluggable `RulesetDefinition` interface supporting arbitrary board topologies, custom pieces, multi-seat turn order, action pipelines, and custom win/draw evaluators.
+
+## Local Development
+
+1. Copy `.env.example` to `.env` and adjust values as needed (set `USE_MEMORY_STORE=true` if running locally without Google Cloud Firestore credentials).
+2. Install dependencies and start the dev server:
+   ```bash
+   npm install
+   npm run dev
+   ```
+   - Frontend: `http://localhost:5173`
+   - Backend + WebSocket server: `http://localhost:8080`
+3. Or run the production build locally on Windows using `launch-local.bat`.
+
+## Testing & Verification
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+## Google Cloud Deployment
+
+Deployed to Google Cloud Run in `us-central1` (`max-instances=1`, scale-to-zero) with Cloud Firestore (Native mode):
+- `crazy-chess` (`BUILD_CHANNEL=release`)
+- `crazy-chess-beta` (`BUILD_CHANNEL=beta`)
+
+### Enabling Google Sign-In for Ranked Mode
+
+1. Open the [Firebase Console](https://console.firebase.google.com/) and add/select the `crazy-chess-web` project.
+2. Enable **Authentication → Sign-in method → Google**, and add your Cloud Run domains under **Authorized domains**.
+3. Register a Web App in Firebase Project Settings and set `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, and `FIREBASE_APP_ID` as environment variables on both Cloud Run services.
