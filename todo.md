@@ -5,6 +5,7 @@
 [ ] Detailed deployment logs for github
 [ ] Suggestion box for cards and rules
 [ ] Testing/sandbox for admins to test rules and cards
+[ ] Maintenance Mode
 
 Gamemodes:
 
