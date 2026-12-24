@@ -11,5 +11,5 @@ All notable changes to this project will be documented in this file.
 - Private room codes, shareable invite links, and public lobby list with customizable time controls, color selection, and takebacks.
 - Ranked auto-matchmaking queue for Blitz, Rapid, and Classical with Elo ratings (starting at 1200) and Cloud Firestore persistence.
 - Firebase Auth (Google Sign-In) integration for Ranked mode and guest play for Quick/Private matches.
-- Release and Beta Cloud Run deployment support with an in-app Beta Build / Release channel switcher.
+- Release and Beta Cloud Run deployment support with an in-app Beta Build / Release channel switcher (`chess.justjade.cc` and `beta.chess.justjade.cc`).
 - Automated unit test suite (`vitest`) and Windows local launcher (`launch-local.bat`).

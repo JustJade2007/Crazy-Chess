@@ -42,11 +42,11 @@ npm run build
 ## Google Cloud Deployment
 
 Deployed to Google Cloud Run in `us-central1` (`max-instances=1`, scale-to-zero) with Cloud Firestore (Native mode):
-- `crazy-chess` (`BUILD_CHANNEL=release`)
-- `crazy-chess-beta` (`BUILD_CHANNEL=beta`)
+- `crazy-chess` (`BUILD_CHANNEL=release`) — `https://chess.justjade.cc`
+- `crazy-chess-beta` (`BUILD_CHANNEL=beta`) — `https://beta.chess.justjade.cc`
 
 ### Enabling Google Sign-In for Ranked Mode
 
 1. Open the [Firebase Console](https://console.firebase.google.com/) and add/select the `crazy-chess-web` project.
-2. Enable **Authentication → Sign-in method → Google**, and add your Cloud Run domains under **Authorized domains**.
+2. Enable **Authentication → Sign-in method → Google**, and add `chess.justjade.cc`, `beta.chess.justjade.cc`, and your `*.run.app` domains under **Authorized domains**.
 3. Register a Web App in Firebase Project Settings and set `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, and `FIREBASE_APP_ID` as environment variables on both Cloud Run services.
