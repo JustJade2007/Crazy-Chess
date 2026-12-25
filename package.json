@@ -1,10 +1,13 @@
 {
   "name": "crazy-chess",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "type": "module",
   "description": "Multiplayer chess web application with an extensible ruleset engine",
   "scripts": {
+    "copy:stockfish": "node scripts/copy-stockfish.mjs",
+    "predev": "npm run copy:stockfish",
+    "prebuild": "npm run copy:stockfish",
     "dev": "concurrently -k \"tsx watch server/index.ts\" \"vite\"",
     "build:client": "vite build",
     "build:server": "tsc -p tsconfig.server.json",
@@ -23,6 +26,7 @@
     "lucide-react": "^0.469.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "stockfish": "^19.0.2",
     "ws": "^8.18.0"
   },
   "devDependencies": {

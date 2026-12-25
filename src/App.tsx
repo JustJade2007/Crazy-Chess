@@ -23,6 +23,7 @@ import { GameView } from './components/GameView.js';
 import { RankedView } from './components/RankedView.js';
 import { LeaderboardView } from './components/LeaderboardView.js';
 import { AuthModal } from './components/AuthModal.js';
+import { BotView } from './components/BotView.js';
 
 const GUEST_NAME_KEY = 'crazy_chess_guest_name';
 
@@ -256,6 +257,10 @@ export const App: React.FC = () => {
       );
     }
 
+    if (tab === 'bots') {
+      return <BotView playerDisplayName={authUser?.displayName || guestName || 'You'} />;
+    }
+
     if (tab === 'ranked') {
       return (
         <RankedView
@@ -293,6 +298,7 @@ export const App: React.FC = () => {
     lobbyRooms,
     profile,
     searchingPresetId,
+    guestName,
     tab,
     yourSeat,
   ]);

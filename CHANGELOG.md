@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.4] - 2026-12-24
+
+### Added
+- Stockfish varying-difficulty bots for vanilla chess (`Beginner ~400` through `Grandmaster Max`) running in a browser Web Worker (`Bots` tab).
+- Separate `bot-engine-check.yml` GitHub Actions workflow and `tests/stockfish.test.ts` unit tests.
+
 ## [0.1.3] - 2026-12-24
 
 ### Added

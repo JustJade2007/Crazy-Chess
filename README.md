@@ -28,6 +28,8 @@ gcloud run services update crazy-chess --region=us-central1 --project=crazy-ches
 - **Ranked Mode**:
   - Requires signing in with Google or a verified email/password account (Firebase Auth).
   - Auto-matchmaking queue with separate **Blitz**, **Rapid**, and **Classical** Elo ratings (starting at 1200) and a live leaderboard backed by Cloud Firestore.
+- **Stockfish Bots**:
+  - Play offline-ready vanilla chess against Stockfish at 6 difficulty levels (`Beginner ~400` to `Grandmaster Max`) in the **Bots** tab.
 - **Board & Match UX**:
   - Dark slate UI with a high-contrast tournament board, drag-and-drop and click-to-move, legal move hints, SAN move history, captured pieces, and full in-game text chat with a mute toggle.
   - 60-second reconnect grace window via session token.

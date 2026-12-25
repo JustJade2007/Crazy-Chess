@@ -1,0 +1,51 @@
+name: Stockfish Bot Engine Check
+
+on:
+  push:
+    branches:
+      - release
+      - beta
+    paths:
+      - 'src/lib/stockfishClient.ts'
+      - 'src/components/BotView.tsx'
+      - 'scripts/copy-stockfish.mjs'
+      - 'tests/stockfish.test.ts'
+      - 'package.json'
+  pull_request:
+    branches:
+      - release
+      - beta
+    paths:
+      - 'src/lib/stockfishClient.ts'
+      - 'src/components/BotView.tsx'
+      - 'scripts/copy-stockfish.mjs'
+      - 'tests/stockfish.test.ts'
+      - 'package.json'
+  workflow_dispatch:
+
+jobs:
+  bot-engine-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Copy Stockfish WebAssembly assets
+        run: |
+          npm run copy:stockfish
+          test -f public/stockfish/stockfish.js
+
+      - name: Run Stockfish & Chess Engine unit tests
+        run: npx vitest run tests/stockfish.test.ts tests/engine.test.ts
+
+      - name: Build production bundle
+        run: npm run build

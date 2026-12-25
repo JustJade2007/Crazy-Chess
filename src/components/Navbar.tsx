@@ -1,8 +1,8 @@
 import React from 'react';
-import { Crown, FlaskConical, LogIn, LogOut, Swords, Trophy } from 'lucide-react';
+import { Bot, Crown, FlaskConical, LogIn, LogOut, Swords, Trophy } from 'lucide-react';
 import type { BuildInfo } from '../../shared/protocol.js';
 
-export type NavTab = 'lobby' | 'ranked' | 'leaderboard';
+export type NavTab = 'lobby' | 'bots' | 'ranked' | 'leaderboard';
 
 interface NavbarProps {
   activeTab: NavTab;
@@ -30,7 +30,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   wsConnected,
 }) => {
   const channel = buildInfo?.channel ?? 'release';
-  const version = buildInfo?.version ?? '0.1.3';
+  const version = buildInfo?.version ?? '0.1.4';
   const canSwitchToBeta = Boolean(buildInfo?.betaUrl) && channel !== 'beta';
   const canSwitchToRelease = Boolean(buildInfo?.releaseUrl) && channel !== 'release';
 
@@ -60,6 +60,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <Swords size={18} color={activeTab === 'lobby' ? '#81b64c' : '#bababa'} />
             Play
+          </button>
+          <button
+            className={`nav-tab ${activeTab === 'bots' ? 'active' : ''}`}
+            onClick={() => onSelectTab('bots')}
+          >
+            <Bot size={18} color={activeTab === 'bots' ? '#81b64c' : '#bababa'} />
+            Bots
           </button>
           <button
             className={`nav-tab ${activeTab === 'ranked' ? 'active' : ''}`}
