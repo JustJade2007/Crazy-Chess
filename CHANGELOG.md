@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-24
+
+### Changed
+- Redesigned the web UI with a classic Chess.com-inspired visual system: warm charcoal surfaces, 3D beveled green action buttons, a left vertical navigation sidebar, crisp white/dark/red digital clocks, striped move history, and tournament board styling.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added

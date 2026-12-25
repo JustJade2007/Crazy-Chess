@@ -12,7 +12,7 @@ import { RoomManager, type ConnectedClient } from './roomManager.js';
 import { getStatusBadgePayload, normalizeServerStatus } from './statusBadge.js';
 
 const PORT = Number(process.env.PORT || 8080);
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.1.1';
 const BUILD_CHANNEL: BuildChannel =
   process.env.BUILD_CHANNEL === 'beta' ? 'beta' : 'release';
 

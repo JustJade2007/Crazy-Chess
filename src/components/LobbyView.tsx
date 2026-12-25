@@ -32,15 +32,15 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
     <div className="lobby-grid">
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div>
-          <h2 style={{ margin: '0 0 0.35rem 0', fontSize: '1.25rem' }}>Quick & Private Play</h2>
+          <h2 style={{ margin: '0 0 0.35rem 0', fontSize: '1.3rem', fontWeight: 800 }}>Play Chess</h2>
           <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-            Create a customizable room and share the invite link, or join with a 6-character code.
+            Create a custom room and share the invite link, or join with a 6-character code.
           </p>
         </div>
 
-        <button className="btn btn-primary" onClick={onOpenCreate}>
-          <Plus size={18} />
-          Create Custom Room
+        <button className="btn btn-primary" style={{ padding: '0.8rem 1.1rem', fontSize: '1rem' }} onClick={onOpenCreate}>
+          <Plus size={19} />
+          Create New Game
         </button>
 
         <form onSubmit={handleJoinSubmit} style={{ display: 'flex', gap: '0.5rem' }}>
@@ -61,8 +61,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Users size={18} color="#38bdf8" />
-            <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Public Lobby</h2>
+            <Users size={18} color="#81b64c" />
+            <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>Open Challenges</h2>
           </div>
           <button className="btn btn-secondary btn-sm" onClick={onRefresh}>
             <RefreshCw size={14} />

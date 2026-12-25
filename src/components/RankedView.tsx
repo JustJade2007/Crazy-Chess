@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crown, Loader2, LogIn, XCircle } from 'lucide-react';
+import { Crown, Loader2, LogIn, Timer, XCircle, Zap } from 'lucide-react';
 import { RANKED_PRESETS, type UserProfile } from '../../shared/protocol.js';
 
 interface RankedViewProps {
@@ -10,6 +10,12 @@ interface RankedViewProps {
   onSignIn: () => void;
   onJoinQueue: (presetId: string) => void;
   onLeaveQueue: () => void;
+}
+
+function categoryIcon(category: 'blitz' | 'rapid' | 'classical') {
+  if (category === 'blitz') return <Zap size={18} color="#e58f2a" />;
+  if (category === 'rapid') return <Timer size={18} color="#81b64c" />;
+  return <Crown size={18} color="#facc15" />;
 }
 
 export const RankedView: React.FC<RankedViewProps> = ({
@@ -24,8 +30,8 @@ export const RankedView: React.FC<RankedViewProps> = ({
   if (!user) {
     return (
       <div className="card" style={{ maxWidth: 540, margin: '2rem auto', textAlign: 'center' }}>
-        <Crown size={40} color="#38bdf8" style={{ marginBottom: '0.75rem' }} />
-        <h2 style={{ margin: '0 0 0.5rem 0' }}>Ranked Matchmaking</h2>
+        <Crown size={40} color="#e58f2a" style={{ marginBottom: '0.75rem' }} />
+        <h2 style={{ margin: '0 0 0.5rem 0', fontWeight: 800 }}>Ranked Matchmaking</h2>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
           Sign in with Google to compete for Blitz, Rapid, and Classical Elo ratings and appear on
           the global leaderboard.
@@ -41,7 +47,7 @@ export const RankedView: React.FC<RankedViewProps> = ({
               padding: '0.85rem',
               background: 'var(--bg-primary)',
               border: '1px solid var(--border)',
-              borderRadius: '0.5rem',
+              borderRadius: '6px',
               color: 'var(--text-secondary)',
               fontSize: '0.86rem',
             }}
@@ -57,7 +63,9 @@ export const RankedView: React.FC<RankedViewProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div className="card">
-        <h2 style={{ margin: '0 0 0.85rem 0', fontSize: '1.15rem' }}>Your Ranked Ratings</h2>
+        <h2 style={{ margin: '0 0 0.85rem 0', fontSize: '1.15rem', fontWeight: 800 }}>
+          Your Ranked Ratings
+        </h2>
         <div
           style={{
             display: 'grid',
@@ -73,14 +81,15 @@ export const RankedView: React.FC<RankedViewProps> = ({
                 style={{
                   background: 'var(--bg-primary)',
                   border: '1px solid var(--border)',
-                  borderRadius: '0.6rem',
+                  borderRadius: '6px',
                   padding: '0.9rem',
                 }}
               >
-                <div style={{ textTransform: 'capitalize', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', textTransform: 'capitalize', color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 700 }}>
+                  {categoryIcon(cat)}
                   {cat}
                 </div>
-                <div style={{ fontSize: '1.65rem', fontWeight: 700, margin: '0.2rem 0' }}>
+                <div style={{ fontSize: '1.7rem', fontWeight: 800, margin: '0.25rem 0' }}>
                   {bucket?.rating ?? 1200}
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
@@ -93,7 +102,9 @@ export const RankedView: React.FC<RankedViewProps> = ({
       </div>
 
       <div className="card">
-        <h2 style={{ margin: '0 0 0.4rem 0', fontSize: '1.15rem' }}>Find a Ranked Match</h2>
+        <h2 style={{ margin: '0 0 0.4rem 0', fontSize: '1.15rem', fontWeight: 800 }}>
+          Play Ranked
+        </h2>
         <p style={{ margin: '0 0 1rem 0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
           Standard FIDE rules, takebacks disabled. Matches are paired automatically by Elo.
         </p>
@@ -106,12 +117,12 @@ export const RankedView: React.FC<RankedViewProps> = ({
               justifyContent: 'space-between',
               padding: '1rem',
               background: 'var(--bg-primary)',
-              border: '1px solid var(--accent)',
-              borderRadius: '0.6rem',
+              border: '1px solid var(--green)',
+              borderRadius: '6px',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <Loader2 size={20} color="#38bdf8" className="spin" />
+              <Loader2 size={20} color="#81b64c" className="spin" />
               <span>
                 Searching for opponent in{' '}
                 <strong>{RANKED_PRESETS.find((p) => p.id === searchingPresetId)?.label}</strong>...
@@ -134,10 +145,13 @@ export const RankedView: React.FC<RankedViewProps> = ({
               <button
                 key={preset.id}
                 className="btn btn-secondary"
-                style={{ padding: '1rem', flexDirection: 'column', gap: '0.25rem' }}
+                style={{ padding: '1rem', flexDirection: 'column', gap: '0.3rem' }}
                 onClick={() => onJoinQueue(preset.id)}
               >
-                <span style={{ fontSize: '1.05rem', fontWeight: 700 }}>{preset.label}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  {categoryIcon(preset.category)}
+                  <span style={{ fontSize: '1.05rem', fontWeight: 800 }}>{preset.label}</span>
+                </div>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
                   {preset.category}
                 </span>

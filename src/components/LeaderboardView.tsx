@@ -30,8 +30,8 @@ export const LeaderboardView: React.FC = () => {
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Trophy size={20} color="#fbbf24" />
-          <h2 style={{ margin: 0, fontSize: '1.2rem' }}>Ranked Leaderboard</h2>
+          <Trophy size={20} color="#facc15" />
+          <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>Leaderboard</h2>
         </div>
 
         <div style={{ display: 'flex', gap: '0.4rem' }}>
@@ -78,19 +78,31 @@ export const LeaderboardView: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {entries.map((entry) => (
-                <tr key={entry.uid} style={{ borderBottom: '1px solid rgba(51, 65, 85, 0.45)' }}>
-                  <td style={{ padding: '0.65rem', fontWeight: 700 }}>{entry.rank}</td>
-                  <td style={{ padding: '0.65rem', fontWeight: 600 }}>{entry.displayName}</td>
-                  <td style={{ padding: '0.65rem', color: 'var(--accent)', fontWeight: 700 }}>
-                    {entry.rating}
-                  </td>
-                  <td style={{ padding: '0.65rem' }}>{entry.games}</td>
-                  <td style={{ padding: '0.65rem', color: 'var(--text-secondary)' }}>
-                    {entry.wins} / {entry.losses} / {entry.draws}
-                  </td>
-                </tr>
-              ))}
+              {entries.map((entry) => {
+                const pillClass =
+                  entry.rank === 1
+                    ? 'rank-pill gold'
+                    : entry.rank === 2
+                    ? 'rank-pill silver'
+                    : entry.rank === 3
+                    ? 'rank-pill bronze'
+                    : '';
+                return (
+                  <tr key={entry.uid} style={{ borderBottom: '1px solid var(--border)' }}>
+                    <td style={{ padding: '0.65rem', fontWeight: 700 }}>
+                      {pillClass ? <span className={pillClass}>#{entry.rank}</span> : `#${entry.rank}`}
+                    </td>
+                    <td style={{ padding: '0.65rem', fontWeight: 700 }}>{entry.displayName}</td>
+                    <td style={{ padding: '0.65rem', color: 'var(--green)', fontWeight: 800 }}>
+                      {entry.rating}
+                    </td>
+                    <td style={{ padding: '0.65rem' }}>{entry.games}</td>
+                    <td style={{ padding: '0.65rem', color: 'var(--text-secondary)' }}>
+                      {entry.wins} / {entry.losses} / {entry.draws}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

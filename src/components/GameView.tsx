@@ -122,41 +122,48 @@ export const GameView: React.FC<GameViewProps> = ({
     const isActiveTurn = room.status === 'active' && room.snapshot.activeSeat === seat;
     const clockMs = getDisplayClock(seat);
     const captured = room.snapshot.capturedBySeat[seat] ?? [];
+    const initial = (player?.displayName || '?').slice(0, 1).toUpperCase();
 
     return (
       <div className={`player-bar ${isActiveTurn ? 'active-turn' : ''}`}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: '50%',
-                background: player?.connected ? '#22c55e' : '#64748b',
-              }}
-            />
-            <span style={{ fontWeight: 600 }}>
-              {player ? player.displayName : 'Waiting for opponent...'}
-            </span>
-            {player?.rating !== undefined && (
-              <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
-                ({player.rating})
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
+          <div className="player-avatar">
+            {player?.photoURL ? <img src={player.photoURL} alt={player.displayName} /> : initial}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <span
+                style={{
+                  width: 9,
+                  height: 9,
+                  borderRadius: '50%',
+                  background: player?.connected ? '#81b64c' : '#8b8987',
+                  flexShrink: 0,
+                }}
+              />
+              <span style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {player ? player.displayName : 'Waiting for opponent...'}
               </span>
+              {player?.rating !== undefined && (
+                <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
+                  ({player.rating})
+                </span>
+              )}
+            </div>
+            {captured.length > 0 && (
+              <div style={{ display: 'flex', gap: 2, height: 17 }}>
+                {captured.map((p) => (
+                  <div key={p.id} style={{ width: 16, height: 16 }}>
+                    <PieceSvg type={p.type} seat={p.ownerSeat} />
+                  </div>
+                ))}
+              </div>
             )}
           </div>
-          {captured.length > 0 && (
-            <div style={{ display: 'flex', gap: 2, height: 18 }}>
-              {captured.map((p) => (
-                <div key={p.id} style={{ width: 16, height: 16 }}>
-                  <PieceSvg type={p.type} seat={p.ownerSeat} />
-                </div>
-              ))}
-            </div>
-          )}
         </div>
 
         {room.settings.timeControl.initialMs > 0 ? (
-          <div className={`clock-box ${isActiveTurn ? 'active' : ''} ${clockMs < 15_000 ? 'low' : ''}`}>
+          <div className={`clock-box ${isActiveTurn ? 'active' : ''} ${clockMs < 20_000 ? 'low' : ''}`}>
             {formatClock(clockMs)}
           </div>
         ) : (
@@ -229,9 +236,9 @@ export const GameView: React.FC<GameViewProps> = ({
           {room.status === 'finished' && (
             <div
               style={{
-                background: 'rgba(56, 189, 248, 0.14)',
-                border: '1px solid rgba(56, 189, 248, 0.35)',
-                borderRadius: '0.5rem',
+                background: 'rgba(129, 182, 76, 0.16)',
+                border: '1px solid rgba(129, 182, 76, 0.45)',
+                borderRadius: '6px',
                 padding: '0.75rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -311,17 +318,26 @@ export const GameView: React.FC<GameViewProps> = ({
 
           <div className="moves-list">
             {movePairs.length === 0 ? (
-              <div style={{ gridColumn: '1 / -1', color: 'var(--text-muted)', padding: '0.5rem' }}>
+              <div style={{ color: 'var(--text-muted)', padding: '0.65rem' }}>
                 No moves played yet.
               </div>
             ) : (
-              movePairs.map((pair) => (
-                <React.Fragment key={pair.moveNumber}>
-                  <span style={{ color: 'var(--text-muted)' }}>{pair.moveNumber}.</span>
-                  <span>{pair.white ?? ''}</span>
-                  <span>{pair.black ?? ''}</span>
-                </React.Fragment>
-              ))
+              movePairs.map((pair, idx) => {
+                const isLastRow = idx === movePairs.length - 1;
+                const whiteIsLatest = isLastRow && !pair.black;
+                const blackIsLatest = isLastRow && Boolean(pair.black);
+                return (
+                  <div key={pair.moveNumber} className="move-row">
+                    <span style={{ color: 'var(--text-muted)' }}>{pair.moveNumber}.</span>
+                    <span className={`move-cell ${whiteIsLatest ? 'latest' : ''}`}>
+                      {pair.white ?? ''}
+                    </span>
+                    <span className={`move-cell ${blackIsLatest ? 'latest' : ''}`}>
+                      {pair.black ?? ''}
+                    </span>
+                  </div>
+                );
+              })
             )}
           </div>
 
@@ -381,7 +397,7 @@ export const GameView: React.FC<GameViewProps> = ({
               <div className="chat-messages">
                 {room.chat.map((c) => (
                   <div key={c.id} style={{ color: c.system ? 'var(--text-secondary)' : 'var(--text-primary)' }}>
-                    {!c.system && <strong style={{ color: '#38bdf8' }}>{c.senderName}: </strong>}
+                    {!c.system && <strong style={{ color: '#a3d160' }}>{c.senderName}: </strong>}
                     <span>{c.text}</span>
                   </div>
                 ))}
