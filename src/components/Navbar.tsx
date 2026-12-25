@@ -8,11 +8,11 @@ interface NavbarProps {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   buildInfo: BuildInfo | null;
-  user: { uid: string; displayName: string; photoURL?: string } | null;
+  user: { uid: string; displayName: string; emailVerified: boolean; photoURL?: string } | null;
   firebaseConfigured: boolean;
   guestName: string;
   onGuestNameChange: (name: string) => void;
-  onSignIn: () => void;
+  onOpenAuthModal: () => void;
   onSignOut: () => void;
   wsConnected: boolean;
 }
@@ -25,12 +25,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   firebaseConfigured,
   guestName,
   onGuestNameChange,
-  onSignIn,
+  onOpenAuthModal,
   onSignOut,
   wsConnected,
 }) => {
   const channel = buildInfo?.channel ?? 'release';
-  const version = buildInfo?.version ?? '0.1.1';
+  const version = buildInfo?.version ?? '0.1.2';
   const canSwitchToBeta = Boolean(buildInfo?.betaUrl) && channel !== 'beta';
   const canSwitchToRelease = Boolean(buildInfo?.releaseUrl) && channel !== 'release';
 
@@ -125,6 +125,21 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span style={{ fontSize: '0.86rem', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {user.displayName}
               </span>
+              {!user.emailVerified && (
+                <span
+                  style={{
+                    fontSize: '0.65rem',
+                    fontWeight: 700,
+                    padding: '0.1rem 0.35rem',
+                    borderRadius: 4,
+                    background: 'rgba(229, 143, 42, 0.22)',
+                    color: '#f5b041',
+                    flexShrink: 0,
+                  }}
+                >
+                  Unverified
+                </span>
+              )}
             </div>
             <button className="btn btn-secondary btn-sm" onClick={onSignOut} title="Sign out">
               <LogOut size={14} />
@@ -141,9 +156,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               onChange={(e) => onGuestNameChange(e.target.value)}
             />
             {firebaseConfigured && (
-              <button className="btn btn-primary btn-sm" onClick={onSignIn}>
+              <button className="btn btn-primary btn-sm" onClick={onOpenAuthModal}>
                 <LogIn size={14} />
-                Google Sign-In
+                Sign In / Sign Up
               </button>
             )}
           </div>

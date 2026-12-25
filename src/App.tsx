@@ -10,7 +10,8 @@ import type {
 import {
   getCurrentIdToken,
   initFirebaseClient,
-  signInWithGoogle,
+  reloadCurrentUser,
+  resendVerificationEmail,
   signOutUser,
   subscribeAuth,
 } from './lib/firebase.js';
@@ -21,6 +22,7 @@ import { CreateRoomModal } from './components/CreateRoomModal.js';
 import { GameView } from './components/GameView.js';
 import { RankedView } from './components/RankedView.js';
 import { LeaderboardView } from './components/LeaderboardView.js';
+import { AuthModal } from './components/AuthModal.js';
 
 const GUEST_NAME_KEY = 'crazy_chess_guest_name';
 
@@ -31,6 +33,7 @@ export const App: React.FC = () => {
   const [authUser, setAuthUser] = useState<{
     uid: string;
     displayName: string;
+    emailVerified: boolean;
     photoURL?: string;
   } | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -40,6 +43,7 @@ export const App: React.FC = () => {
   const [wsConnected, setWsConnected] = useState(false);
   const [lobbyRooms, setLobbyRooms] = useState<PublicLobbyRoom[]>([]);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [activeRoom, setActiveRoom] = useState<RoomStatePayload | null>(null);
   const [yourSeat, setYourSeat] = useState<SeatId | null>(null);
   const [searchingPresetId, setSearchingPresetId] = useState<string | null>(null);
@@ -89,6 +93,7 @@ export const App: React.FC = () => {
             setAuthUser({
               uid: u.uid,
               displayName: u.displayName || u.email?.split('@')[0] || 'Player',
+              emailVerified: u.emailVerified,
               photoURL: u.photoURL ?? undefined,
             });
             const idToken = await u.getIdToken();
@@ -178,6 +183,22 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleRefreshVerification = useCallback(async () => {
+    const { user, idToken } = await reloadCurrentUser();
+    if (user) {
+      setAuthUser({
+        uid: user.uid,
+        displayName: user.displayName || user.email?.split('@')[0] || 'Player',
+        emailVerified: user.emailVerified,
+        photoURL: user.photoURL ?? undefined,
+      });
+      if (idToken) {
+        wsRef.current?.updateAuth({ idToken });
+      }
+      loadMyProfile();
+    }
+  }, [loadMyProfile]);
+
   const handleRefreshLobby = useCallback(() => {
     wsRef.current?.send({ type: 'list_lobby' });
   }, []);
@@ -242,7 +263,9 @@ export const App: React.FC = () => {
           firebaseConfigured={firebaseConfigured}
           profile={profile}
           searchingPresetId={searchingPresetId}
-          onSignIn={() => signInWithGoogle().catch((e) => showError(e.message))}
+          onOpenAuth={() => setShowAuthModal(true)}
+          onResendVerification={resendVerificationEmail}
+          onRefreshVerification={handleRefreshVerification}
           onJoinQueue={(presetId) => wsRef.current?.send({ type: 'join_ranked_queue', presetId })}
           onLeaveQueue={() => wsRef.current?.send({ type: 'leave_ranked_queue' })}
         />
@@ -266,10 +289,10 @@ export const App: React.FC = () => {
     authUser,
     firebaseConfigured,
     handleRefreshLobby,
+    handleRefreshVerification,
     lobbyRooms,
     profile,
     searchingPresetId,
-    showError,
     tab,
     yourSeat,
   ]);
@@ -287,7 +310,7 @@ export const App: React.FC = () => {
         firebaseConfigured={firebaseConfigured}
         guestName={guestName}
         onGuestNameChange={handleGuestNameChange}
-        onSignIn={() => signInWithGoogle().catch((e) => showError(e.message))}
+        onOpenAuthModal={() => setShowAuthModal(true)}
         onSignOut={() => signOutUser()}
         wsConnected={wsConnected}
       />
@@ -298,6 +321,13 @@ export const App: React.FC = () => {
         <CreateRoomModal
           onClose={() => setShowCreateModal(false)}
           onCreate={handleCreateRoom}
+        />
+      )}
+
+      {showAuthModal && (
+        <AuthModal
+          onClose={() => setShowAuthModal(false)}
+          onSuccessMessage={(msg) => showError(msg)}
         />
       )}
 

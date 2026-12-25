@@ -17,6 +17,7 @@ export interface ConnectedClient {
   sessionToken: string;
   displayName: string;
   uid?: string;
+  emailVerified?: boolean;
   photoURL?: string;
   isGuest: boolean;
   roomId?: string;

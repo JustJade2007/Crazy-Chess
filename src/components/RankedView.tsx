@@ -1,13 +1,15 @@
-import React from 'react';
-import { Crown, Loader2, LogIn, Timer, XCircle, Zap } from 'lucide-react';
+import React, { useState } from 'react';
+import { Crown, Loader2, LogIn, MailCheck, RefreshCw, Timer, XCircle, Zap } from 'lucide-react';
 import { RANKED_PRESETS, type UserProfile } from '../../shared/protocol.js';
 
 interface RankedViewProps {
-  user: { uid: string; displayName: string } | null;
+  user: { uid: string; displayName: string; emailVerified: boolean } | null;
   firebaseConfigured: boolean;
   profile: UserProfile | null;
   searchingPresetId: string | null;
-  onSignIn: () => void;
+  onOpenAuth: () => void;
+  onResendVerification: () => Promise<void>;
+  onRefreshVerification: () => Promise<void>;
   onJoinQueue: (presetId: string) => void;
   onLeaveQueue: () => void;
 }
@@ -23,23 +25,28 @@ export const RankedView: React.FC<RankedViewProps> = ({
   firebaseConfigured,
   profile,
   searchingPresetId,
-  onSignIn,
+  onOpenAuth,
+  onResendVerification,
+  onRefreshVerification,
   onJoinQueue,
   onLeaveQueue,
 }) => {
+  const [verifyMsg, setVerifyMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
   if (!user) {
     return (
       <div className="card" style={{ maxWidth: 540, margin: '2rem auto', textAlign: 'center' }}>
         <Crown size={40} color="#e58f2a" style={{ marginBottom: '0.75rem' }} />
         <h2 style={{ margin: '0 0 0.5rem 0', fontWeight: 800 }}>Ranked Matchmaking</h2>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
-          Sign in with Google to compete for Blitz, Rapid, and Classical Elo ratings and appear on
-          the global leaderboard.
+          Sign in with Google or a verified email account to compete for Blitz, Rapid, and
+          Classical Elo ratings and appear on the global leaderboard.
         </p>
         {firebaseConfigured ? (
-          <button className="btn btn-primary" onClick={onSignIn}>
+          <button className="btn btn-primary" onClick={onOpenAuth}>
             <LogIn size={16} />
-            Sign in with Google
+            Sign In / Create Account
           </button>
         ) : (
           <div
@@ -56,6 +63,69 @@ export const RankedView: React.FC<RankedViewProps> = ({
             available without signing in.
           </div>
         )}
+      </div>
+    );
+  }
+
+  if (!user.emailVerified) {
+    return (
+      <div className="card" style={{ maxWidth: 540, margin: '2rem auto', textAlign: 'center' }}>
+        <MailCheck size={40} color="#e58f2a" style={{ marginBottom: '0.75rem' }} />
+        <h2 style={{ margin: '0 0 0.5rem 0', fontWeight: 800 }}>Verify Your Email</h2>
+        <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
+          We sent a verification link to your email address. Please click the link to unlock Ranked
+          matchmaking, then refresh your status below.
+        </p>
+        {verifyMsg && (
+          <div
+            style={{
+              background: 'rgba(129, 182, 76, 0.16)',
+              border: '1px solid var(--green)',
+              color: '#d9f99d',
+              padding: '0.55rem 0.75rem',
+              borderRadius: '6px',
+              fontSize: '0.86rem',
+              marginBottom: '1rem',
+            }}
+          >
+            {verifyMsg}
+          </div>
+        )}
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <button
+            className="btn btn-primary"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              setVerifyMsg(null);
+              try {
+                await onRefreshVerification();
+                setVerifyMsg('Checked verification status.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <RefreshCw size={15} />
+            I&apos;ve Verified — Refresh Status
+          </button>
+          <button
+            className="btn btn-secondary"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              setVerifyMsg(null);
+              try {
+                await onResendVerification();
+                setVerifyMsg('Verification email resent! Check your inbox.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Resend Verification Email
+          </button>
+        </div>
       </div>
     );
   }

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.2] - 2026-12-24
+
+### Added
+- Email/password sign-up and sign-in via Firebase Auth with automatic verification email sending and password reset.
+- Server-side and client-side email verification gate for Ranked matchmaking.
+
 ## [0.1.1] - 2026-12-24
 
 ### Changed

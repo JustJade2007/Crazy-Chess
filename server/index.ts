@@ -12,7 +12,7 @@ import { RoomManager, type ConnectedClient } from './roomManager.js';
 import { getStatusBadgePayload, normalizeServerStatus } from './statusBadge.js';
 
 const PORT = Number(process.env.PORT || 8080);
-const APP_VERSION = '0.1.1';
+const APP_VERSION = '0.1.2';
 const BUILD_CHANNEL: BuildChannel =
   process.env.BUILD_CHANNEL === 'beta' ? 'beta' : 'release';
 
@@ -127,7 +127,7 @@ app.get('/api/me', async (req, res) => {
       verified.photoURL
     );
     const matches = await dataStore.getUserMatches(verified.uid, 20);
-    res.json({ profile, matches });
+    res.json({ profile, matches, emailVerified: verified.emailVerified });
   } catch (err) {
     console.error('[me] Error:', err);
     res.status(500).json({ error: 'Failed to load profile' });
@@ -179,6 +179,7 @@ wss.on('connection', (ws) => {
           if (verified) {
             client.uid = verified.uid;
             client.displayName = verified.displayName.slice(0, 24);
+            client.emailVerified = verified.emailVerified;
             client.photoURL = verified.photoURL;
             client.isGuest = false;
             await dataStore.getOrCreateUser(
@@ -188,10 +189,12 @@ wss.on('connection', (ws) => {
             );
           } else {
             client.uid = undefined;
+            client.emailVerified = false;
             client.isGuest = true;
           }
         } else {
           client.uid = undefined;
+          client.emailVerified = false;
           client.isGuest = true;
           const cleanName = (msg.displayName || '').trim().slice(0, 24);
           client.displayName = cleanName || `Guest-${client.sessionToken.slice(0, 4).toUpperCase()}`;

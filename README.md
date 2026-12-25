@@ -26,7 +26,7 @@ gcloud run services update crazy-chess --region=us-central1 --project=crazy-ches
   - Public lobby browser for open custom games.
   - Configurable time controls (Blitz, Rapid, Classical presets, custom minutes + increment, or untimed), color selection (White / Black / Random), optional takebacks, draw offers, resign, and rematch.
 - **Ranked Mode**:
-  - Requires Google Sign-In (Firebase Auth).
+  - Requires signing in with Google or a verified email/password account (Firebase Auth).
   - Auto-matchmaking queue with separate **Blitz**, **Rapid**, and **Classical** Elo ratings (starting at 1200) and a live leaderboard backed by Cloud Firestore.
 - **Board & Match UX**:
   - Dark slate UI with a high-contrast tournament board, drag-and-drop and click-to-move, legal move hints, SAN move history, captured pieces, and full in-game text chat with a mute toggle.

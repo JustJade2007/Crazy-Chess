@@ -5,6 +5,7 @@ export interface VerifiedUser {
   uid: string;
   displayName: string;
   email?: string;
+  emailVerified: boolean;
   photoURL?: string;
 }
 
@@ -41,6 +42,7 @@ export async function verifyIdToken(idToken: string | undefined): Promise<Verifi
       uid: decoded.uid,
       displayName: decoded.name || decoded.email?.split('@')[0] || 'Player',
       email: decoded.email,
+      emailVerified: Boolean(decoded.email_verified),
       photoURL: decoded.picture,
     };
   } catch {

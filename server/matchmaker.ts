@@ -36,7 +36,15 @@ export class RankedMatchmaker {
     if (client.isGuest || !client.uid) {
       this.roomManager.sendTo(client, {
         type: 'error',
-        message: 'Ranked mode requires signing in with Google.',
+        message: 'Ranked mode requires signing in.',
+      });
+      return;
+    }
+
+    if (!client.emailVerified) {
+      this.roomManager.sendTo(client, {
+        type: 'error',
+        message: 'Please verify your email address before playing Ranked matches.',
       });
       return;
     }
