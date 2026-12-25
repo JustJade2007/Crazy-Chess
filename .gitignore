@@ -26,3 +26,5 @@ Thumbs.db
 .claude/
 .cursor/
 TODO.md
+test-local.bat
+tests/localServer.test.ts
