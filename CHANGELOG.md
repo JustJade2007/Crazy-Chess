@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.3] - 2026-12-24
+
+### Added
+- Local website integration test suite (`tests/localServer.test.ts`) testing live HTTP endpoints and end-to-end WebSocket multiplayer games with in-memory storage.
+- Windows local test runner (`test-local.bat`), `npm run test:local` script, and `ci-test.yml` GitHub Actions workflow.
+
 ## [0.1.2] - 2026-12-24
 
 ### Added

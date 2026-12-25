@@ -30,7 +30,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   wsConnected,
 }) => {
   const channel = buildInfo?.channel ?? 'release';
-  const version = buildInfo?.version ?? '0.1.2';
+  const version = buildInfo?.version ?? '0.1.3';
   const canSwitchToBeta = Boolean(buildInfo?.betaUrl) && channel !== 'beta';
   const canSwitchToRelease = Boolean(buildInfo?.releaseUrl) && channel !== 'release';
 

@@ -53,8 +53,11 @@ gcloud run services update crazy-chess --region=us-central1 --project=crazy-ches
 ```bash
 npm run typecheck
 npm test
+npm run test:local
 npm run build
 ```
+
+On Windows, you can also run `test-local.bat` to execute typechecking, unit tests, local HTTP+WebSocket integration tests, and the production build in one step.
 
 ## Google Cloud Deployment
 

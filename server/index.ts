@@ -12,42 +12,43 @@ import { RoomManager, type ConnectedClient } from './roomManager.js';
 import { getStatusBadgePayload, normalizeServerStatus } from './statusBadge.js';
 
 const PORT = Number(process.env.PORT || 8080);
-const APP_VERSION = '0.1.2';
+const APP_VERSION = '0.1.3';
 const BUILD_CHANNEL: BuildChannel =
   process.env.BUILD_CHANNEL === 'beta' ? 'beta' : 'release';
 
-const app = express();
-app.use(express.json());
+export function createAppServer() {
+  const app = express();
+  app.use(express.json());
 
-const dataStore = createDataStore();
+  const dataStore = createDataStore();
 
-const roomManager = new RoomManager({
-  onRankedGameFinished: async (room) => {
-    const white = room.players.white;
-    const black = room.players.black;
-    if (!white?.uid || !black?.uid) return;
-    const cat = room.settings.timeControl.category;
-    if (cat !== 'blitz' && cat !== 'rapid' && cat !== 'classical') return;
-    try {
-      await dataStore.recordRankedMatch({
-        category: cat,
-        timeLabel: room.settings.timeControl.label,
-        whiteUid: white.uid,
-        whiteName: white.displayName,
-        blackUid: black.uid,
-        blackName: black.displayName,
-        winnerSeat: room.outcome.winnerSeat,
-        reason: room.outcome.reason,
-      });
-    } catch (err) {
-      console.error('[ranked] Failed to record match:', err);
-    }
-  },
-});
-roomManager.startClockLoop();
+  const roomManager = new RoomManager({
+    onRankedGameFinished: async (room) => {
+      const white = room.players.white;
+      const black = room.players.black;
+      if (!white?.uid || !black?.uid) return;
+      const cat = room.settings.timeControl.category;
+      if (cat !== 'blitz' && cat !== 'rapid' && cat !== 'classical') return;
+      try {
+        await dataStore.recordRankedMatch({
+          category: cat,
+          timeLabel: room.settings.timeControl.label,
+          whiteUid: white.uid,
+          whiteName: white.displayName,
+          blackUid: black.uid,
+          blackName: black.displayName,
+          winnerSeat: room.outcome.winnerSeat,
+          reason: room.outcome.reason,
+        });
+      } catch (err) {
+        console.error('[ranked] Failed to record match:', err);
+      }
+    },
+  });
+  roomManager.startClockLoop();
 
-const matchmaker = new RankedMatchmaker(roomManager, dataStore);
-matchmaker.start();
+  const matchmaker = new RankedMatchmaker(roomManager, dataStore);
+  matchmaker.start();
 
 app.get('/api/health', (_req, res) => {
   res.json({
@@ -300,6 +301,21 @@ wss.on('connection', (ws) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`[crazy-chess] v${APP_VERSION} (${BUILD_CHANNEL}) listening on port ${PORT}`);
-});
+  const close = () =>
+    new Promise<void>((resolve) => {
+      matchmaker.stop();
+      roomManager.stopClockLoop();
+      wss.close(() => {
+        server.close(() => resolve());
+      });
+    });
+
+  return { app, server, wss, close };
+}
+
+if (process.env.VITEST !== 'true') {
+  const { server } = createAppServer();
+  server.listen(PORT, () => {
+    console.log(`[crazy-chess] v${APP_VERSION} (${BUILD_CHANNEL}) listening on port ${PORT}`);
+  });
+}
